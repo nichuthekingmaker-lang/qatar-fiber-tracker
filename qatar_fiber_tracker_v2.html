@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qatar Fiber Tracker</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--navy:#10233f;--blue:#1769aa;--teal:#087f8c;--bg:#f3f6fa;--line:#dce4ed}
+*{box-sizing:border-box}body{margin:0;font:15px Arial,sans-serif;background:var(--bg);color:#17263c}
+header{background:linear-gradient(120deg,#10233f,#1769aa);color:white;padding:20px 16px}
+header h1{margin:0 0 6px;font-size:23px}header p{margin:0;color:#d9e8f7;font-size:13px}
+main{max-width:1100px;margin:auto;padding:14px}.notice{background:#fff8df;border:1px solid #f0d98a;padding:11px;border-radius:10px;font-size:12px;line-height:1.5;margin-bottom:13px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:13px}.stat,.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:13px;box-shadow:0 2px 8px #19324a0a}
+.stat small{color:#617188}.stat strong{display:block;font-size:24px;margin-top:5px}
+.tabs{display:flex;gap:7px;overflow:auto;margin:12px 0}.tabs button{border:1px solid var(--line);background:white;padding:10px 14px;border-radius:9px;white-space:nowrap;color:#243a56}.tabs button.active{background:var(--navy);color:white}
+h2{font-size:18px;margin:0 0 12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{margin-bottom:10px}.field label{display:block;font-size:12px;color:#53647a;margin-bottom:5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #ccd7e3;border-radius:8px;background:white;font-size:14px;color:#17263c}textarea{min-height:70px}
+button.primary{background:var(--blue);color:white;border:0;border-radius:8px;padding:11px 15px;font-weight:600}button.secondary{background:white;border:1px solid var(--line);border-radius:8px;padding:10px 13px;color:#233b58}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.muted{color:#65758a;font-size:12px}.hidden{display:none!important}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);vertical-align:top}th{color:#596b80;background:#f7f9fc}
+.tablewrap{overflow:auto}.pill{display:inline-block;border-radius:20px;padding:4px 8px;background:#edf2f8;font-size:11px}
+#map{height:330px;border-radius:10px;border:1px solid var(--line);margin-top:10px}
+.rowbetween{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+@media(max-width:650px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}main{padding:10px}.stat strong{font-size:21px}}
+</style></head>
+<body>
+<header><h1>Qatar Fiber Tracker</h1><p>Building-level fiber coverage register · Team prototype</p></header>
+<main>
+<div class="notice"><b>Prototype notice:</b> This version saves data only in this browser on this device. It is not yet a shared team database and does not have secure user accounts. Unknown coverage must remain unverified until evidence is checked.</div>
+<section class="stats">
+<div class="stat"><small>Total buildings</small><strong id="total">0</strong></div>
+<div class="stat"><small>Vodafone available</small><strong id="vod">0</strong></div>
+<div class="stat"><small>Ooredoo available</small><strong id="oor">0</strong></div>
+<div class="stat"><small>Pending approval</small><strong id="pending">0</strong></div>
+</section>
+<nav class="tabs">
+<button class="active" data-tab="register">Building register</button><button data-tab="add">Add building</button><button data-tab="approval">Admin approval</button><button data-tab="maptab">Map</button><button data-tab="data">Import / Export</button>
+</nav>
+<section id="register" class="panel tab">
+<div class="rowbetween"><h2>Building register</h2><input id="search" style="max-width:230px" placeholder="Search building, zone, street…"></div>
+<div class="tablewrap"><table><thead><tr><th>Building</th><th>Location</th><th>Vodafone</th><th>Ooredoo</th><th>Record status</th></tr></thead><tbody id="records"></tbody></table></div>
+<p class="muted" id="empty">No buildings added yet. Use “Add building” to start your Qatar register.</p>
+</section>
+<section id="add" class="panel tab hidden"><h2>Add a building</h2>
+<form id="buildingForm">
+<div class="grid">
+<div class="field"><label>Municipality *</label><select name="municipality" required><option value="">Select municipality</option><option>Doha</option><option>Al Rayyan</option><option>Al Wakrah</option><option>Al Daayen</option><option>Umm Salal</option><option>Al Khor and Al Thakhira</option><option>Al Shamal</option><option>Al Shahaniya</option></select></div>
+<div class="field"><label>Zone number / name *</label><input name="zone" required placeholder="e.g. Zone 56"></div>
+<div class="field"><label>Street number / name</label><input name="street" placeholder="Street details"></div>
+<div class="field"><label>Building number / name *</label><input name="building" required placeholder="Building name or number"></div>
+<div class="field"><label>Latitude</label><input name="lat" type="number" step="any" placeholder="Optional"></div>
+<div class="field"><label>Longitude</label><input name="lng" type="number" step="any" placeholder="Optional"></div>
+<div class="field"><label>Vodafone coverage</label><select name="vodafone"><option>Unknown</option><option>Available</option><option>Not available</option><option>Needs verification</option></select></div>
+<div class="field"><label>Ooredoo coverage</label><select name="ooredoo"><option>Unknown</option><option>Available</option><option>Not available</option><option>Needs verification</option></select></div>
+<div class="field"><label>Verification method</label><select name="method"><option>Not verified</option><option>Online / public research</option><option>Physical team verification</option><option>Both</option></select></div>
+<div class="field"><label>Evidence / source reference</label><input name="evidence" placeholder="Reference, URL, work order…"></div>
+</div>
+<div class="field"><label>Remarks</label><textarea name="remarks" placeholder="Add notes for reviewer"></textarea></div>
+<button class="primary" type="submit">Submit for admin approval</button>
+<p class="muted">New entries are marked Pending and are not counted as approved coverage.</p></form></section>
+<section id="approval" class="panel tab hidden"><h2>Admin approval queue</h2><p class="muted">Prototype only: approval is not protected by a real admin login.</p><div id="queue"></div></section>
+<section id="maptab" class="panel tab hidden"><h2>Building map</h2><p class="muted">Pins appear for saved buildings with valid coordinates. Tap the map to read coordinates for a new record.</p><div id="map"></div><p id="coords" class="muted">Tap the map to capture coordinates.</p></section>
+<section id="data" class="panel tab hidden"><h2>Import and export</h2><p>Import a CSV file. Imported records are automatically marked Pending approval.</p><input id="csvfile" type="file" accept=".csv,text/csv"><div class="actions"><button class="primary" id="export">Export CSV</button><button class="secondary" id="template">Download CSV template</button></div><hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><h2>Qatar geographic reference</h2><ul><li><a href="https://services.gisqatar.org.qa/server/rest/services/Vector/Zones_WGS84/MapServer" target="_blank">Qatar GIS zones map service</a></li><li><a href="https://services.gisqatar.org.qa/server/rest/services/Vector/Streets_WGS84/MapServer" target="_blank">Qatar GIS streets map service</a></li><li><a href="https://services.gisqatar.org.qa/server/rest/services/Vector/ZonesStreetsFS/FeatureServer" target="_blank">Qatar GIS zones and streets feature service</a></li><li><a href="https://www.data.gov.qa/" target="_blank">Qatar Open Data Portal</a></li></ul><p class="muted">These are geographic references, not operator fiber availability feeds.</p></section>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const KEY='qatarFiberTrackerV2';let data=[];try{data=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
+const $=id=>document.getElementById(id);function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){let approved=data.filter(x=>x.status==='Approved');$('total').textContent=approved.length;$('vod').textContent=approved.filter(x=>x.vodafone==='Available').length;$('oor').textContent=approved.filter(x=>x.ooredoo==='Available').length;$('pending').textContent=data.filter(x=>x.status==='Pending').length;
+let q=$('search').value.toLowerCase();let shown=data.filter(x=>[x.building,x.municipality,x.zone,x.street].join(' ').toLowerCase().includes(q));
+$('records').innerHTML=shown.filter(x=>x.status==='Approved').map(x=>`<tr><td><b>${esc(x.building)}</b><br><span class="muted">${esc(x.street)}</span></td><td>${esc(x.municipality)} · ${esc(x.zone)}</td><td>${esc(x.vodafone)}</td><td>${esc(x.ooredoo)}</td><td><span class="pill">Approved</span></td></tr>`).join('');
+$('empty').style.display=shown.some(x=>x.status==='Approved')?'none':'block';
+$('queue').innerHTML=data.filter(x=>x.status==='Pending').map(x=>`<div class="panel" style="margin:8px 0"><b>${esc(x.building)}</b> · ${esc(x.municipality)} / ${esc(x.zone)}<p class="muted">Vodafone: ${esc(x.vodafone)} · Ooredoo: ${esc(x.ooredoo)}<br>Method: ${esc(x.method)} · Evidence: ${esc(x.evidence)}</p><div class="actions"><button class="primary" onclick="approve('${x.id}')">Approve</button><button class="secondary" onclick="reject('${x.id}')">Reject</button></div></div>`).join('')||'<p class="muted">No records waiting for approval.</p>';drawMap()}
+function approve(id){let x=data.find(a=>a.id===id);if(x){x.status='Approved';save()}}function reject(id){data=data.filter(a=>a.id!==id);save()}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$(b.dataset.tab).classList.remove('hidden');if(b.dataset.tab==='maptab'){setTimeout(()=>{initMap();map&&map.invalidateSize()},150)}});
+$('buildingForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),x=Object.fromEntries(f.entries());x.id=Date.now().toString();x.status='Pending';data.push(x);e.target.reset();save();alert('Building submitted for admin approval.');document.querySelector('[data-tab="approval"]').click()};
+$('search').oninput=render;
+let map,markers=[];function initMap(){if(map||!window.L)return;map=L.map('map').setView([25.2867,51.5333],9);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);map.on('click',e=>{$('coords').textContent='Selected: '+e.latlng.lat.toFixed(6)+', '+e.latlng.lng.toFixed(6)+' — enter these in Add building.'});drawMap()}
+function drawMap(){if(!map)return;markers.forEach(m=>map.removeLayer(m));markers=[];data.filter(x=>x.status==='Approved'&&x.lat&&x.lng).forEach(x=>{let m=L.marker([+x.lat,+x.lng]).addTo(map).bindPopup(esc(x.building)+'<br>'+esc(x.municipality)+' · '+esc(x.zone));markers.push(m)})}
+$('export').onclick=()=>{let cols=['municipality','zone','street','building','lat','lng','vodafone','ooredoo','method','evidence','remarks','status'];let csv=[cols.join(','),...data.map(x=>cols.map(k=>'"'+String(x[k]??'').replace(/"/g,'""')+'"').join(','))].join('\n');download('qatar_fiber_buildings.csv',csv,'text/csv')};
+$('template').onclick=()=>download('qatar_fiber_building_template.csv','municipality,zone,street,building,lat,lng,vodafone,ooredoo,method,evidence,remarks\nDoha,56,Street 1,Building 10,,,,,Not verified,,\n','text/csv');
+function download(n,c,t){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:t}));a.download=n;a.click();URL.revokeObjectURL(a.href)}
+$('csvfile').onchange=async e=>{let file=e.target.files[0];if(!file)return;let lines=(await file.text()).split(/\r?\n/).filter(Boolean),heads=lines.shift().split(',').map(x=>x.trim());for(let line of lines){let vals=line.match(/("([^"]|"")*"|[^,]*)(,|$)/g)||[];let v=vals.map(s=>s.replace(/,$/,'').replace(/^"|"$/g,'').replace(/""/g,'"'));let x={};heads.forEach((h,i)=>x[h]=v[i]||'');x.id=Date.now().toString()+Math.random();x.status='Pending';x.vodafone=x.vodafone||'Unknown';x.ooredoo=x.ooredoo||'Unknown';data.push(x)}save();alert('Import complete. Imported rows are pending approval.');e.target.value=''};
+render();
+</script></body></html>
